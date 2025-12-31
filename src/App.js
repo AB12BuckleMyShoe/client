@@ -1,25 +1,73 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import axios from "axios";
 
 function App() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      const response = await axios.post("http://localhost:4000/api/subscribe", {
+        name,
+        email,
+      });
+
+      setMessage("Subscribed successfully!");
+      setName("");
+      setEmail("");
+    } catch (err) {
+      if (err.response?.status === 409) {
+        setMessage("This email is already subscribed.");
+      } else {
+        setMessage("Something went wrong.");
+      }
+    }
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
+    <div style={{ padding: "40px", maxWidth: "400px", margin: "auto" }}>
+      <h2>Join Our Email List</h2>
+
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          placeholder="Name (optional)"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          style={{ width: "100%", padding: "10px", marginBottom: "10px" }}
+        />
+
+        <input
+          type="email"
+          placeholder="Email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          style={{ width: "100%", padding: "10px", marginBottom: "10px" }}
+        />
+
+        <button
+          type="submit"
+          style={{
+            width: "100%",
+            padding: "10px",
+            background: "black",
+            color: "white",
+            border: "none",
+          }}
         >
-          Learn React
-        </a>
-      </header>
+          Subscribe
+        </button>
+      </form>
+
+      {message && <p style={{ marginTop: "20px" }}>{message}</p>}
     </div>
   );
 }
 
 export default App;
+
+
